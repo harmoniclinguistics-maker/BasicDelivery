@@ -1,0 +1,157 @@
+/* The customer pages: menu, cart, account, Ask. Phone first: one column, the tab bar at the bottom. */
+main { max-width: 640px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(150px + env(safe-area-inset-bottom)); }
+
+/* Header: the owner's banner logo at its own shape, or the business name. */
+#head { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 6px 0 18px; min-height: 64px; }
+#head .brand { display: block; text-decoration: none; color: var(--ink); }
+#head .banner { display: block; width: 100%; height: auto; max-height: 200px; object-fit: contain; object-position: left center; border-radius: 12px; }
+#head .name { display: block; font: 700 clamp(32px, 9vw, 44px)/1.02 var(--display); letter-spacing: -0.03em; overflow-wrap: anywhere; }
+#head .call { align-self: flex-start; color: var(--slate); font-size: 15px; text-decoration: none; border-bottom: 1px solid var(--rule); }
+#head .call:hover { color: var(--ink); }
+
+/* Tab bar */
+#tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: center; gap: 4px;
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .96); border-top: 1px solid var(--rule);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+#tabs a { position: relative; flex: 1 1 0; max-width: 150px; padding: 10px 4px; text-align: center; color: var(--slate); text-decoration: none; font-weight: 600; font-size: 15px; border-radius: 10px; }
+#tabs a.on { color: var(--cobalt-ink); background: var(--tint); }
+#tabs .count { display: inline-block; min-width: 20px; margin-left: 6px; padding: 1px 6px; border-radius: 99px; background: var(--cobalt); color: #fff; font-size: 12px; line-height: 18px; }
+
+/* Cart bar above the tab bar (menu page) */
+#cartbar { position: fixed; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 29; padding: 0 12px 10px; pointer-events: none; }
+#cartbar .cartlink { pointer-events: auto; display: flex; justify-content: space-between; align-items: center; max-width: 616px; margin: 0 auto; min-height: 54px; padding: 0 20px;
+  border-radius: 14px; background: var(--cobalt); color: #fff; text-decoration: none; font-weight: 600; box-shadow: 0 10px 28px rgba(35, 64, 184, .35); }
+#cartbar .cartlink b { font: 700 20px/1 var(--display); }
+.muted-inv { opacity: .8; font-weight: 500; }
+
+/* Category tabs: plain words, underlined when chosen. Scroll sideways when there are many. */
+.cats { display: flex; gap: 22px; overflow-x: auto; margin: 0 0 12px; padding: 0 2px; scrollbar-width: none; border-bottom: 1px solid var(--rule); }
+.cats::-webkit-scrollbar { display: none; }
+.cats button { flex: 0 0 auto; padding: 10px 0 11px; border: 0; background: none; color: var(--slate); font: 600 16px/1 var(--sans); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1px; }
+.cats button.on { color: var(--ink); border-bottom-color: var(--ink); }
+
+/* The list: from the WhiteLabel menu. A small photo, the name and price, how much is left,
+   the Description toggle and Add. */
+.list { list-style: none; margin: 0; padding: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-sheet); overflow: hidden; }
+.item { padding: 16px 16px 16px; }
+.item + .item { border-top: 1px solid var(--rule); }
+.item .main { display: flex; gap: 14px; align-items: flex-start; }
+.item .body { flex: 1 1 auto; min-width: 0; }
+.item .body { display: flex; gap: 12px; align-items: flex-start; }
+.item .left { flex: 1 1 auto; min-width: 0; }
+.item .right { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.item h2 { font-size: 19px; font-weight: 600; overflow-wrap: anywhere; }
+.item .price { font: 650 18px/1.2 var(--display); white-space: nowrap; }
+.item .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
+.item .amt { font-size: 14px; color: var(--slate); }
+.item .incart { margin-top: 6px; font-size: 13px; color: var(--cobalt-ink); font-weight: 600; }
+.thumb { flex: 0 0 68px; width: 68px; height: 68px; padding: 0; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; background: #EDF0F3; cursor: zoom-in; line-height: 0; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pill { display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 99px; padding: 5px 12px; background: var(--tint); color: var(--cobalt-ink); font: 600 14px/1.3 var(--sans); cursor: pointer; }
+.pill .chev { font-size: 11px; }
+.addbtn { min-width: 76px; min-height: 38px; padding: 0 18px; border: 0; border-radius: 99px; background: var(--cobalt); color: #fff; font: 600 15px/1 var(--sans); cursor: pointer; }
+.addbtn[aria-expanded="true"] { background: var(--ink); }
+.addbtn:disabled { background: var(--rule); color: var(--slate); cursor: default; }
+.about { margin: 12px 0 0; padding: 11px 14px; background: var(--paper); border-left: 2px solid var(--cobalt); border-radius: 0 10px 10px 0; font-size: 15px; line-height: 1.6; color: #2D3746; }
+/* The price options, under the line (Add) and under the big photo. */
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; }
+.opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border: 1.5px solid var(--rule); border-radius: 12px; background: #fff; color: var(--ink);
+  font: 15px/1.25 var(--sans); text-align: left; cursor: pointer; }
+.opt:hover { border-color: var(--cobalt); }
+.opt b { font: 650 18px/1.2 var(--display); }
+.opt .n { font-size: 13px; color: var(--cobalt-ink); font-weight: 600; }
+.opt:disabled { opacity: .5; cursor: default; border-color: var(--rule); }
+.empty { padding: 28px 18px; text-align: center; color: var(--slate); }
+.state { margin: 40px 0; text-align: center; color: var(--slate); }
+.state b { display: block; color: var(--ink); font-size: 18px; margin-bottom: 4px; }
+.deliveryline { margin: -6px 2px 14px; color: var(--slate); font-size: 14px; }
+
+/* The photo, big (photo.js): dark, the photo square, the prices under it. */
+.photoview { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+  background: rgba(10, 14, 22, .95); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); touch-action: pan-y; overscroll-behavior: contain; }
+.photoview figure { margin: auto 0; width: min(94vw, 62vh, 620px); }
+.pvstage { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 14px; background: #000; touch-action: none; cursor: zoom-in;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pvstage.zoomed { cursor: grab; }
+.pvstage.dragging { cursor: grabbing; }
+.pvstage img { display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; will-change: transform; pointer-events: none; }
+.photoview figcaption { margin-top: 14px; color: #F2F4F7; }
+.photoview .pvname { display: block; font: 650 24px/1.2 var(--display); letter-spacing: -0.015em; }
+.pvextra .pvamt { margin: 2px 0 0; color: rgba(242, 244, 247, .75); font-size: 15px; }
+.pvextra .opts { margin-top: 12px; }
+.pvextra .opt { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .18); color: #fff; }
+.pvextra .opt:hover { border-color: #fff; }
+.pvextra .opt .n { color: #B9C6FF; }
+.pvextra .desc { margin-top: 10px; }
+.pvextra .desc .pill { background: rgba(255, 255, 255, .12); color: #fff; }
+.pvextra .desc p { margin: 10px 0 0; color: rgba(242, 244, 247, .85); font-size: 15px; line-height: 1.6; }
+.photoview .pvcount { position: fixed; top: calc(20px + env(safe-area-inset-top)); left: 18px; margin: 0; color: rgba(242, 244, 247, .7); font-size: 14px; }
+.photoview .pvnav { position: fixed; top: 40%; z-index: 1; width: 48px; height: 48px; margin-top: -24px; border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .14); color: #fff; font-size: 30px; line-height: 1; cursor: pointer; }
+.photoview .pvnav.prev { left: 14px; }
+.photoview .pvnav.next { right: 14px; }
+@media (pointer: coarse) { .photoview .pvnav { display: none; } }
+.photoview .pvhint { margin: 12px 0 0; text-align: center; color: rgba(242, 244, 247, .55); font-size: 13px; }
+.photoview .pvclose { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .14); color: #fff; font-size: 20px; cursor: pointer; }
+
+/* Age question */
+.agegate { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--paper); }
+.agebox { width: min(420px, 100%); }
+.agebox h2 { font-size: 34px; margin-bottom: 8px; }
+.agebanner { display: block; width: 100%; max-height: 160px; object-fit: contain; object-position: left center; border-radius: 12px; margin: 0 0 28px; }
+.agename { font: 700 28px/1.1 var(--display); margin: 0 0 28px; }
+.agebtns { display: grid; gap: 10px; margin-top: 22px; }
+
+/* Panels on the cart, account and Ask pages */
+.panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-sheet); padding: 20px 18px; margin: 0 0 16px; }
+.panel > h2 { font-size: 22px; margin-bottom: 14px; }
+.page-title { font-size: 30px; margin: 0 0 16px; }
+
+/* Cart */
+.cartlines { list-style: none; margin: 0; padding: 0; }
+.cartline { display: flex; gap: 12px; align-items: center; padding: 12px 0; }
+.cartline + .cartline { border-top: 1px solid var(--rule); }
+.cartline .what { flex: 1 1 auto; min-width: 0; }
+.cartline .what b { display: block; font-weight: 600; }
+.cartline .what span { color: var(--slate); font-size: 14px; }
+.cartline .sum { font: 650 17px/1 var(--display); white-space: nowrap; }
+.stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--rule); border-radius: 99px; }
+.stepper button { width: 36px; height: 36px; border: 0; background: none; color: var(--ink); font-size: 20px; cursor: pointer; border-radius: 99px; }
+.stepper button:disabled { color: var(--rule); }
+.stepper span { min-width: 22px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.totals { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); }
+.totals div { display: flex; justify-content: space-between; padding: 3px 0; }
+.totals .grand { font: 700 22px/1.3 var(--display); padding-top: 6px; }
+.windows { display: grid; gap: 14px; }
+.windays h3 { font: 600 15px/1.3 var(--sans); margin: 0 0 8px; color: var(--slate); }
+.winrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.win { padding: 10px 14px; border: 1.5px solid var(--rule); border-radius: 12px; background: #fff; color: var(--ink); font: 600 15px/1.2 var(--sans); cursor: pointer; }
+.win small { display: block; font-weight: 500; color: var(--slate); font-size: 12px; margin-top: 2px; }
+.win[aria-pressed="true"] { border-color: var(--cobalt); background: var(--tint); color: var(--cobalt-ink); }
+.win:disabled { opacity: .45; text-decoration: line-through; cursor: default; }
+.grid2 { display: grid; grid-template-columns: 1fr 110px; gap: 0 12px; }
+
+/* Orders on the account page */
+.order { padding: 14px 0; }
+.order + .order { border-top: 1px solid var(--rule); }
+.order .top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.order .top b { font: 650 18px/1.2 var(--display); }
+.status { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; background: var(--tint); color: var(--cobalt-ink); }
+.status.delivered { background: var(--ok-tint); color: var(--ok); }
+.status.cancelled { background: #EEF0F2; color: var(--slate); }
+.status.out { background: var(--ink); color: #fff; }
+
+/* Ask */
+.chat { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.bubble { max-width: 88%; padding: 12px 14px; border-radius: 16px; font-size: 16px; line-height: 1.5; white-space: pre-wrap; }
+.bubble.q { align-self: flex-end; background: var(--cobalt); color: #fff; border-bottom-right-radius: 6px; }
+.bubble.a { align-self: flex-start; background: var(--sheet); border: 1px solid var(--rule); border-bottom-left-radius: 6px; }
+.askbox { display: flex; gap: 8px; align-items: flex-end; }
+.askbox textarea { min-height: 52px; height: 52px; }
+
+@media (min-width: 640px) {
+  main { padding-top: 28px; }
+  .item { padding: 18px 20px; }
+  .thumb { flex-basis: 76px; width: 76px; height: 76px; }
+}

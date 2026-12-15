@@ -1,0 +1,19 @@
+{
+  "name": "basicdelivery",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "BasicDelivery: a simple delivery store (menu, cart, phone sign-in) and the owner's dashboard.",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "test": "node --test tests/unit.test.mjs",
+    "test:api": "node --test tests/api.test.mjs",
+    "db:schema": "psql \"$DATABASE_URL\" -f db/schema.sql"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "postgres": "^3.4.5"
+  }
+}

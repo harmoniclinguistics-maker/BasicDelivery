@@ -1,0 +1,86 @@
+/* BasicDelivery: shared look for the store and the dashboard.
+   The chrome stays quiet so the owner's banner logo carries the identity. One display face
+   (Bricolage Grotesque, self-hosted) for names, headings and prices; the phone's own font for the rest.
+   Cobalt is the only accent: it marks what you can tap to buy or act. */
+@font-face { font-family: 'Bricolage'; font-style: normal; font-weight: 300 800; font-display: swap;
+  src: url('/assets/fonts/bricolage-grotesque-latin.woff2') format('woff2'); }
+
+:root {
+  --paper: #F3F5F7;      /* the page */
+  --sheet: #FFFFFF;      /* lists and forms */
+  --ink: #16202E;        /* text */
+  --slate: #5A6575;      /* quieter text */
+  --rule: #DCE1E7;       /* lines */
+  --cobalt: #2340B8;     /* actions */
+  --cobalt-ink: #1A3196;
+  --tint: #E8ECFA;       /* soft cobalt: toggles, selected */
+  --alert: #B42318;
+  --alert-tint: #FDECEA;
+  --ok: #1E6B47;
+  --ok-tint: #E5F3EC;
+  --display: 'Bricolage', ui-sans-serif, system-ui, sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --r-sheet: 16px; --r-ctl: 10px;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans); }
+h1, h2, h3 { font-family: var(--display); font-weight: 650; letter-spacing: -0.015em; line-height: 1.15; margin: 0; }
+a { color: var(--cobalt); }
+:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; border-radius: 4px; }
+[hidden] { display: none !important; }
+.muted { color: var(--slate); }
+.small { font-size: 14px; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 0; border-radius: var(--r-ctl);
+  background: var(--cobalt); color: #fff; font: 600 16px/1 var(--sans); cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.btn:hover { background: var(--cobalt-ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.wide { width: 100%; }
+.btn.quiet { background: var(--tint); color: var(--cobalt-ink); }
+.btn.quiet:hover { background: #DCE2F7; }
+.btn.line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--rule); }
+.btn.line:hover { box-shadow: inset 0 0 0 1.5px var(--slate); }
+.btn.danger { background: var(--alert); }
+.btn.sm { min-height: 38px; padding: 0 14px; font-size: 15px; }
+.link { background: none; border: 0; padding: 0; color: var(--cobalt); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Forms */
+label.field { display: block; margin: 0 0 14px; }
+label.field > span { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+label.field > small { display: block; color: var(--slate); font-size: 13px; margin-top: 5px; }
+input[type=text], input[type=tel], input[type=number], input[type=search], input[type=date], input:not([type]), textarea, select {
+  width: 100%; min-height: 48px; padding: 11px 13px; border: 1.5px solid var(--rule); border-radius: var(--r-ctl); background: #fff; color: var(--ink);
+  font: 16px/1.35 var(--sans); }
+textarea { min-height: 96px; resize: vertical; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--cobalt); box-shadow: 0 0 0 3px var(--tint); }
+.code-input { font: 600 28px/1 var(--display) !important; letter-spacing: 0.3em; text-align: center; font-variant-numeric: tabular-nums; }
+.check { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; cursor: pointer; }
+.check input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--cobalt); flex: 0 0 auto; }
+
+.notice { padding: 12px 14px; border-radius: var(--r-ctl); background: var(--tint); color: var(--cobalt-ink); font-size: 15px; margin: 0 0 14px; }
+.notice.alert { background: var(--alert-tint); color: var(--alert); }
+.notice.ok { background: var(--ok-tint); color: var(--ok); }
+.error { color: var(--alert); font-size: 15px; margin: 8px 0 0; min-height: 0; }
+.error:empty { display: none; }
+
+/* Toast and bottom sheet */
+.toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 80; max-width: calc(100vw - 32px);
+  padding: 12px 18px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 15px; box-shadow: 0 8px 30px rgba(22, 32, 46, .25); }
+.layer { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(22, 32, 46, .45); }
+.layer .sheetbox { width: min(640px, 100%); max-height: 92vh; overflow: auto; background: var(--sheet); border-radius: 20px 20px 0 0;
+  padding: 22px 20px calc(24px + env(safe-area-inset-bottom)); }
+@media (min-width: 700px) { .layer { align-items: center; } .layer .sheetbox { border-radius: 20px; } }
+.sheetbox h3 { font-size: 22px; margin-bottom: 14px; }
+
+/* Sign in (signin.js) */
+.signin { max-width: 440px; }
+.signin h2 { font-size: 26px; margin-bottom: 6px; }
+.signin p { margin: 0 0 16px; }
+.signin .ways { display: grid; gap: 10px; margin-top: 4px; }
+.signin .steps { margin: 0 0 16px; padding-left: 22px; }
+.signin .steps li { margin-bottom: 6px; }
+.signin .again { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 16px; font-size: 15px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
