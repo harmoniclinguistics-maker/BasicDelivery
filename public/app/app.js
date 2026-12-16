@@ -247,6 +247,11 @@ function schedulePreview(sc) {
 async function vSettings() {
   if (!isOwner()) return vOrders();
   const s = S.settings, sc = s.schedule, c = S.codes;
+  // The windows: when the first one starts on each day, how many, and how long each is.
+  const openDays = Object.values(sc.hours).filter(Boolean);
+  const firstStart = openDays.length ? openDays[0].open : 600;
+  const count = openDays.length ? Math.min(12, Math.max(1, Math.floor((openDays[0].close - openDays[0].open) / sc.windowMinutes))) : 4;
+  const lens = [...new Set([30, 60, 90, 120, 150, 180, 240, 300, 360, 480, sc.windowMinutes])].sort((a, b) => a - b);
   main().innerHTML = `<div class="head"><h1>Settings</h1></div><div class="settings">
     <section class="card"><h2>Business</h2><p class="muted">Shown on the store and in Telegram messages.</p>
       <label class="field"><span>Business name</span><input id="b-name" maxlength="80" value="${esc(s.business.name)}"></label>
@@ -268,12 +273,14 @@ async function vSettings() {
     <section class="card"><h2>Delivery windows</h2><p class="muted">When it's on, customers pick a delivery time at checkout. When it's off, they just place the order and you arrange the time.</p>
       ${sw('w-on', s.windows.enabled, 'Customers pick a delivery window')}
       <div id="w-more" ${s.windows.enabled ? '' : 'hidden'}>
+        <p class="small muted" style="margin:0 0 8px">Tick the days you deliver and when the first window starts. The windows run back to back from there.</p>
         <div class="hours">${DAY_NAMES.map((n, d) => { const h = sc.hours[d]; return `<div class="day"><label class="check"><input type="checkbox" data-open="${d}" ${h ? 'checked' : ''}><span>${n.slice(0, 3)}</span></label>
-          <input type="time" data-from="${d}" value="${hhmm(h ? h.open : 600)}" ${h ? '' : 'disabled'} aria-label="${n} opening"><input type="time" data-to="${d}" value="${hhmm(h ? h.close : 1080)}" ${h ? '' : 'disabled'} aria-label="${n} closing"></div>`; }).join('')}</div>
-        <div class="row3"><label class="field"><span>Window length</span><select id="w-len">${[30, 60, 90, 120, 180, 240].map(m => `<option value="${m}" ${m === sc.windowMinutes ? 'selected' : ''}>${m < 60 ? m + ' min' : m / 60 + (m === 60 ? ' hour' : ' hours')}</option>`).join('')}</select></label>
-          <label class="field"><span>Orders per window</span><input id="w-cap" inputmode="numeric" value="${sc.capacity}"></label>
-          <label class="field"><span>Days ahead</span><input id="w-ahead" inputmode="numeric" value="${sc.bookAheadDays}"></label></div>
-        <div class="row2"><label class="field"><span>Same-day orders stop (minutes before closing)</span><input id="w-cut" inputmode="numeric" value="${sc.cutoff.minutes}"></label>
+          <input type="time" data-from="${d}" value="${hhmm(h ? h.open : firstStart)}" ${h ? '' : 'disabled'} aria-label="${n}: first window starts"><span class="ends" data-ends="${d}"></span></div>`; }).join('')}</div>
+        <div class="row2"><label class="field"><span>Number of windows a day</span><select id="w-count">${Array.from({ length: 12 }, (_, i) => i + 1).map(k => `<option value="${k}" ${k === count ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
+          <label class="field"><span>Hours per window</span><select id="w-len">${lens.map(m => `<option value="${m}" ${m === sc.windowMinutes ? 'selected' : ''}>${m === 30 ? '30 minutes' : `${m / 60} ${m === 60 ? 'hour' : 'hours'}`}</option>`).join('')}</select></label></div>
+        <div class="row2"><label class="field"><span>Orders per window</span><input id="w-cap" inputmode="numeric" value="${sc.capacity}"></label>
+          <label class="field"><span>Days customers can book ahead</span><input id="w-ahead" inputmode="numeric" value="${sc.bookAheadDays}"></label></div>
+        <div class="row2"><label class="field"><span>Same-day orders stop (minutes before the last window ends)</span><input id="w-cut" inputmode="numeric" value="${sc.cutoff.minutes}"></label>
           <label class="field"><span>Prep time (minutes)</span><input id="w-prep" inputmode="numeric" value="${sc.prepMinutes}"><small>Today's windows can be booked until this long before they end.</small></label></div>
         <div style="font-weight:600;font-size:14px;margin:0 0 6px">Closed dates</div>
         <div class="closed" id="w-closed">${sc.closedDates.map((x, i) => `<span>${esc(x.date)}${x.note ? ` ${esc(x.note)}` : ''}<button data-unclose="${i}" aria-label="Remove">✕</button></span>`).join('') || '<span class="muted" style="background:none;padding:0">None</span>'}</div>
@@ -291,7 +298,7 @@ async function vSettings() {
 
     <section class="card"><h2>Age check</h2><p class="muted">Asks visitors their age once per phone before they see the store.</p>
       ${sw('ag-on', s.ageGate.enabled, 'Ask visitors their age')}
-      <label class="field"><span>Minimum age</span><select id="ag-age">${[18, 19, 21].map(a => `<option ${a === s.ageGate.age ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
+      <label class="field"><span>Minimum age</span><select id="ag-age">${[18, 21].map(a => `<option ${a === s.ageGate.age ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
       <button class="btn" id="ag-save">Save</button><p class="error" id="ag-err"></p></section>
 
     <section class="card"><h2>Sign-in codes</h2><p class="muted">How customers, drivers and you get the 6-digit code. These are set in Netlify's environment variables.</p>
@@ -325,22 +332,42 @@ async function vSettings() {
   // Delivery windows
   let closed = sc.closedDates.slice();
   const readSchedule = () => {
-    const hours = {};
-    for (let d = 0; d < 7; d++) hours[d] = q(`[data-open="${d}"]`).checked ? { open: toMin(q(`[data-from="${d}"]`).value), close: toMin(q(`[data-to="${d}"]`).value) } : null;
-    return { hours, windowMinutes: Number(q('#w-len').value), capacity: Number(q('#w-cap').value), bookAheadDays: Number(q('#w-ahead').value),
+    const n = Number(q('#w-count').value), len = Number(q('#w-len').value), hours = {};
+    for (let d = 0; d < 7; d++) {
+      if (!q(`[data-open="${d}"]`).checked) { hours[d] = null; continue; }
+      const open = toMin(q(`[data-from="${d}"]`).value);
+      if (!Number.isFinite(open)) throw new Error(`${DAY_NAMES[d]}: enter when the first window starts.`);
+      if (open + n * len > 1440) throw new Error(`${DAY_NAMES[d]}: ${n} windows of ${len / 60} ${len === 60 ? 'hour' : 'hours'} starting at ${clock(open)} would run past midnight. Start earlier, or use fewer or shorter windows.`);
+      hours[d] = { open, close: open + n * len };
+    }
+    return { hours, windowMinutes: len, capacity: Number(q('#w-cap').value), bookAheadDays: Number(q('#w-ahead').value),
       cutoff: { mode: 'beforeClose', minutes: Number(q('#w-cut').value) }, prepMinutes: Number(q('#w-prep').value), closedDates: closed };
   };
-  const preview = () => { try { const x = readSchedule(); if (Object.values(x.hours).some(h => h && h.close <= h.open)) throw 0; q('#w-prev').innerHTML = schedulePreview({ ...sc, ...x, cutoff: { ...sc.cutoff, ...x.cutoff } }); } catch { q('#w-prev').textContent = 'Check the hours: closing must be after opening.'; } };
+  // "4 windows, 10 AM to 6 PM" beside each day, and the next few days' windows underneath.
+  const preview = () => {
+    const n = Number(q('#w-count').value), len = Number(q('#w-len').value);
+    for (let d = 0; d < 7; d++) {
+      const on = q(`[data-open="${d}"]`).checked, open = toMin(q(`[data-from="${d}"]`).value), end = open + n * len;
+      q(`[data-ends="${d}"]`).textContent = !on ? 'No deliveries' : end > 1440 ? 'Runs past midnight' : `until ${clock(end)}`;
+    }
+    try { const x = readSchedule(); q('#w-prev').innerHTML = schedulePreview({ ...sc, ...x, cutoff: { ...sc.cutoff, ...x.cutoff } }); }
+    catch (e) { q('#w-prev').textContent = e.message; }
+  };
   q('#w-on').onchange = () => { q('#w-more').hidden = !q('#w-on').checked; };
-  $$('[data-open]').forEach(b => b.onchange = () => { const d = b.dataset.open; q(`[data-from="${d}"]`).disabled = q(`[data-to="${d}"]`).disabled = !b.checked; preview(); });
-  $$('#w-more input, #w-more select').forEach(i => i.addEventListener('change', preview));
+  $$('[data-open]').forEach(b => b.onchange = () => { q(`[data-from="${b.dataset.open}"]`).disabled = !b.checked; preview(); });
+  $$('#w-more input, #w-more select').forEach(i => { i.addEventListener('change', preview); i.addEventListener('input', preview); });
+  preview();
   const drawClosed = () => {
     q('#w-closed').innerHTML = closed.map((x, i) => `<span>${esc(x.date)}${x.note ? ` ${esc(x.note)}` : ''}<button data-unclose="${i}" aria-label="Remove">✕</button></span>`).join('') || '<span class="muted" style="background:none;padding:0">None</span>';
     $$('[data-unclose]').forEach(b => b.onclick = () => { closed.splice(+b.dataset.unclose, 1); drawClosed(); });
   };
   drawClosed();
   q('#w-cadd').onclick = () => { const d = q('#w-cdate').value; if (!d) return; closed = [...closed.filter(x => x.date !== d), { date: d, note: q('#w-cnote').value.trim() }].sort((a, b) => a.date.localeCompare(b.date)); q('#w-cdate').value = ''; q('#w-cnote').value = ''; drawClosed(); };
-  q('#w-save').onclick = () => saveSection(q('#w-save'), { windows: { enabled: q('#w-on').checked }, ...(q('#w-on').checked ? { schedule: readSchedule() } : {}) }, q('#w-err'));
+  q('#w-save').onclick = () => {
+    let schedule = null;
+    if (q('#w-on').checked) { try { schedule = readSchedule(); } catch (e) { q('#w-err').textContent = e.message; return; } }
+    saveSection(q('#w-save'), { windows: { enabled: q('#w-on').checked }, ...(schedule ? { schedule } : {}) }, q('#w-err'));
+  };
 
   q('#bt-save').onclick = () => saveSection(q('#bt-save'), { budtender: { enabled: q('#bt-on').checked, perCustomer: Number(q('#bt-per').value), siteDaily: Number(q('#bt-site').value), notes: q('#bt-notes').value } }, q('#bt-err'));
   q('#bt-qs').onclick = () => busy(q('#bt-qs'), async () => {

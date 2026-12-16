@@ -314,6 +314,26 @@ test('delivery windows: a window is required, and a full one is refused', async 
   await owner.call('PUT', '/api/settings', { windows: { enabled: false } });
 });
 
+test('delivery windows are set by start time, number of windows and hours per window', async () => {
+  // 3 windows of 3 hours from 9 AM, every day: 9–12, 12–3, 3–6
+  const hours = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(d => [d, { open: 540, close: 540 + 3 * 180 }]));
+  const r = await owner.call('PUT', '/api/settings', { windows: { enabled: true }, schedule: { hours, windowMinutes: 180, capacity: 4, bookAheadDays: 3, prepMinutes: 0, cutoff: { mode: 'beforeClose', minutes: 0 }, closedDates: [] } });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const co = (await cust.call('GET', '/api/checkout')).body;
+  const day = co.windows.days.at(-1);
+  assert.deepEqual(day.windows.map(w => [w.start, w.end]), [[540, 720], [720, 900], [900, 1080]]);
+  assert.equal(day.windows[1].label, '12 PM – 3 PM');
+  await owner.call('PUT', '/api/settings', { windows: { enabled: false } });
+});
+
+test('the age check: on or off, 18 or 21', async () => {
+  assert.equal((await owner.call('PUT', '/api/settings', { ageGate: { enabled: true, age: 19 } })).status, 400);
+  assert.equal((await owner.call('PUT', '/api/settings', { ageGate: { enabled: true, age: 18 } })).body.settings.ageGate.age, 18);
+  assert.equal((await other.call('GET', '/api/store')).body.ageGate, 18);
+  await owner.call('PUT', '/api/settings', { ageGate: { enabled: false, age: 21 } });
+  assert.equal((await other.call('GET', '/api/store')).body.ageGate, null);
+});
+
 // ---------- Ask the budtender ----------
 test('Ask the budtender: off until the owner turns it on, then limited per customer', async () => {
   assert.equal((await cust.call('POST', '/api/ask', { question: 'Hi?' })).status, 403);

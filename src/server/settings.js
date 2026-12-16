@@ -4,7 +4,7 @@
 //   windows    delivery windows on or off; when on, customers pick one at checkout (schedule has the hours)
 //   schedule   hours, same-day cutoff, prep time, window length, orders per window, closed dates
 //   budtender  Ask the budtender on or off, daily limits, and the owner's notes for it
-//   ageGate    the "are you 21 or older?" question on the store, on or off
+//   ageGate    the "are you 21 or older?" question on the store: on or off, 18 or 21
 //   banner     the banner logo's version and size (the picture itself is in the files table)
 import { db } from './db.js';
 import { str, num, fail } from './http.js';
@@ -87,7 +87,7 @@ export async function saveSettings(input) {
   }
   if (input.ageGate) {
     const age = Number(input.ageGate.age ?? next.ageGate.age);
-    if (![18, 19, 21].includes(age)) fail(400, 'The age must be 18, 19 or 21.');
+    if (![18, 21].includes(age)) fail(400, 'The age must be 18 or 21.');
     next.ageGate = { enabled: input.ageGate.enabled === true, age };
   }
   return write(next);

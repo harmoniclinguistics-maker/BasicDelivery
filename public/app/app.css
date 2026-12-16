@@ -85,7 +85,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .switch input:checked::after { transform: translateX(20px); }
 .bannerprev { display: block; max-width: 100%; max-height: 140px; border-radius: 10px; border: 1px solid var(--rule); margin: 0 0 12px; background: #fff; }
 .hours { display: grid; gap: 6px; margin: 0 0 14px; }
-.hours .day { display: grid; grid-template-columns: 120px 1fr 1fr; gap: 8px; align-items: center; }
+.hours .day { display: grid; grid-template-columns: 96px 130px 1fr; gap: 10px; align-items: center; }
+.hours .ends { font-size: 14px; color: var(--slate); }
 .hours .day input[type=time] { min-height: 40px; padding: 6px 8px; width: 100%; border: 1.5px solid var(--rule); border-radius: 8px; font: 15px var(--sans); }
 .hours .day input[type=time]:disabled { opacity: .35; }
 .hours .check { margin: 0; }
@@ -106,6 +107,6 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .settings { grid-template-columns: 1fr; }
   .cards { grid-template-columns: 1fr; }
   .pricerow { grid-template-columns: 1fr 1fr 1fr 34px; }
-  .hours .day { grid-template-columns: 96px 1fr 1fr; }
+  .hours .day { grid-template-columns: 80px 120px 1fr; }
   .bar .who .phone { display: none; }
 }

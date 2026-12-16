@@ -15,13 +15,13 @@ Left out on purpose: medical cards and ID photos, patient approval, trip tickets
 - **Signing in and signing up are the same steps:** a mobile number, then a 6-digit code by **text message** or **Telegram**. New accounts are asked their name. No passwords. People stay signed in for 90 days, renewed on every visit.
 - **Account:** their orders (cancel until it's on the way), name and address, Telegram for order updates, sign out.
 - **Ask the budtender** (when it's on): a short chat about what's in stock, for any signed-in customer.
-- **Age check** (Settings, on by default at 21): asked once per phone.
+- **Age check** (Settings: on or off, 18 or 21; on at 21 to start): asked once per phone.
 
 **The owner and drivers** (`/app/`, signing in with the same phone-and-code steps)
 - **Orders:** open orders (by window when windows are on), each with Call, Text, the address as a Google Maps link, the items and note, and **Start delivery**, **Delivered** and **Cancel** (with a reason). The list refreshes by itself. **Download all orders (CSV)**.
 - **Products** (owner): name, category, description, one photo, the stock unit (g, oz, each…), up to 8 prices (each says how much stock it uses: an eighth uses 3.5 g), stock (add, or set a count) with a history, show or hide, and the menu order (▲ ▼).
 - **Customers** (owner): everyone who's signed up, what they've ordered, and whether they use Telegram.
-- **Settings** (owner): Business (name and phone), **Banner logo** (upload; it keeps its own shape), Delivery (ZIP codes, minimum, fee, how people pay), **Delivery windows (on/off)** with hours, window length, orders per window, cutoff, prep time and closed dates, **Ask the budtender (on/off)** with daily limits and notes, Age check (on/off), the sign-in code status, and New orders on Telegram.
+- **Settings** (owner): Business (name and phone), **Banner logo** (upload; it keeps its own shape), Delivery (ZIP codes, minimum, fee, how people pay), **Delivery windows (on/off)**: the days you deliver, when the first window starts each day, the **number of windows** and the **hours per window** (back to back: 4 windows of 2 hours from 10 AM is 10–12, 12–2, 2–4, 4–6), orders per window, days ahead, the same-day cutoff, prep time and closed dates. Also **Ask the budtender (on/off)** with daily limits and notes, Age check (on/off, 18 or 21), the sign-in code status, and New orders on Telegram.
 - **Drivers** (`DRIVER_PHONES`) see Orders only.
 
 **Stock:** placing an order holds what it uses (available → held, rows locked so two people can't buy the last of something); delivering moves it to sold; cancelling puts it back.
@@ -60,7 +60,14 @@ To get new orders on Telegram yourself: **Settings → New orders on Telegram �
 
 ### Text messages (Twilio)
 
-Codes are texted with Twilio's Messages API, to US and Canada numbers only (`SMS_ANY_COUNTRY=true` allows others; it's off so bots can't run up the bill texting expensive foreign numbers). Each code costs a cent or so.
+Texting turns on by itself once all three Twilio variables are set in Netlify and the site is redeployed: the sign-in screen then shows **Text me a code** next to Telegram. Before that:
+
+1. Make a Twilio account and buy a US phone number in it.
+2. Register that number for **A2P 10DLC** in the Twilio Console (a business profile, then a "brand", then a "campaign" for sign-in codes). US carriers block unregistered app texts.
+3. Copy the **Account SID** and **Auth Token** (Console home page) into `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN`, and the number (+1…) or a Messaging Service SID (MG…) into `TWILIO_FROM`. Redeploy.
+4. Check **Settings → Sign-in codes**: Text messages should say On.
+
+Codes are texted to US and Canada numbers only (`SMS_ANY_COUNTRY=true` allows others; it's off so bots can't run up the bill texting expensive foreign numbers). Each code costs a cent or so.
 
 **Read this before relying on texts.** Twilio, Telnyx and the US carriers don't allow cannabis businesses on any kind of number, even when the messages never mention cannabis (Pure Nectar Delivery's spec, section 10, Nov 27, 2026). An account can be shut off without warning. Telegram doesn't have that problem, which is why it's here. If texts are refused, the sign-in screen says so and offers Telegram.
 

@@ -1,6 +1,6 @@
 # BasicDelivery: Spec
 
-Version 0.1 · December 14, 2026 · Step 1 built
+Version 0.2 · December 16, 2026 · Step 1 built and live; step 2 changes
 
 Repo: `harmoniclinguistics-maker/BasicDelivery` · Hosting: Netlify · Database: Supabase (PostgreSQL)
 
@@ -31,8 +31,8 @@ A smaller version of Pure Nectar Delivery, stripped to the essentials: an owner 
 - **One photo per product** (the WhiteLabel menu has one per line), square, shrunk on the phone with a small copy for the list.
 - **Delivery area** is a list of ZIP codes (empty: anywhere), one order minimum and one delivery fee, in place of zones and the map.
 - **Payment** is a line in Settings ("Cash on delivery"); nothing is charged online.
-- **Age check** kept as a switch (on, 21+ by default; 18, 19 or 21).
-- **Delivery windows** use Pure Nectar Delivery's scheduling rules unchanged (hours, cutoff, prep time, window length, orders per window, closed dates), in Eastern time. Off: customers just place the order ("We'll contact you about the delivery time").
+- **Age check:** on or off, and 18 or 21 (the user's choice, Dec 16). On at 21 to start. No order limits for now (Dec 16).
+- **Delivery windows** are set by the owner (Dec 16): the days delivered, when the first window starts each day, the number of windows a day (1 to 12) and the hours per window (30 minutes to 8 hours), back to back. Pure Nectar's 10 AM to 6 PM in four 2-hour blocks is just the starting setting. Orders per window, days ahead, the same-day cutoff, prep time and closed dates stay. Eastern time. Off: customers just place the order ("We'll contact you about the delivery time").
 - **Customers cancel** their own order until it's on the way.
 - **Ask the budtender** keeps the hard limits: 300-character questions, 300-token answers, 3 turns of history, Claude Haiku, no web search, a daily limit per customer (20) and for the store (300). The instructions are generic (business name, menu, no medical advice); the owner adds notes in Settings.
 - **Look:** quiet chrome so the owner's banner carries the identity: cool off-white page, deep ink text, one cobalt accent for anything you tap to buy or act, Bricolage Grotesque for names, headings and prices, and the phone's own font for the rest. The photo viewer is dark so the product photos stand out.
@@ -50,8 +50,13 @@ See the README: the menu, cart and checkout, account, Ask, the dashboard (Orders
 - Phone (web push) notifications.
 - Monthly sales files and PDFs.
 
-## 6. Still open
+## 6. Answered (Dec 16, 2026)
 
-1. Is this still a cannabis business (the budtender, the age check), and does it need anything for its state's rules (an ID check at the door, limits per order)?
-2. Will text messages be used at all, given the carrier rules? Or Telegram only?
-3. The business's time zone (windows assume Eastern time).
+1. Likely a cannabis business. Age check stays as a setting (on/off, 18 or 21); no order limits for now.
+2. Text messages stay an option (they turn on when the Twilio variables are set).
+3. Delivery windows are configurable (number of windows and hours per window).
+4. Telegram is set up on the live site; Telegram sign-in works.
+
+## 7. Still open
+
+1. The business's time zone (windows assume Eastern time).
